@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quest RPG ULTRA AI</title>
+  <link rel="stylesheet" href="index.css">
+  <link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar panel">
+      <div>
+        <div class="logo">🧽 QUEST RPG ULTRA AI</div>
+        <div class="sub">
+          AI через камеру визначає предмет, створює завдання, оцінює бруд і об'єм роботи,
+          дає час та нагороду, а після таймера перевіряє новим фото — чи справді стало чистіше.
+        </div>
+      </div>
+      <div class="player-stats">
+        <span id="level">РІВЕНЬ 1</span>
+        <span id="xp">ДОСВІД 0 / 100</span>
+        <span id="gold">Монети 0</span>
+        <span id="completedCount">Прибирань 0</span>
+        <span id="hpStat">Життя 5 / 5</span>
+      </div>
+    </header>
+
+    <section class="boss panel" id="bossCard">
+      <div class="boss-head">
+        <div>
+          <div class="boss-name" id="bossName">Бос</div>
+          <div class="boss-desc" id="bossDesc">Опис боса</div>
+        </div>
+        <div class="boss-meta">
+          <span id="bossLevel">РІВЕНЬ 1</span>
+          <span id="bossArmor">Захист 0%</span>
+          <span id="bossCoins">Нагорода 0</span>
+        </div>
+      </div>
+
+      <div class="boss-stage" id="bossStage">
+        <div class="arena-glow"></div>
+        <img id="bossImg" alt="boss">
+        <div id="bossFloor" class="boss-floor"></div>
+        <div id="miniHelper" class="mini-helper hidden" aria-hidden="true">
+          <div class="mini-label" id="miniLabel">Прибирання виконано</div>
+          <div class="mini-body">
+            <span class="mini-head"></span>
+            <span class="mini-torso"></span>
+            <span class="mini-arm arm-left"></span>
+            <span class="mini-arm arm-right"></span>
+            <span class="mini-leg leg-left"></span>
+            <span class="mini-leg leg-right"></span>
+            <span class="mini-tool" id="miniTool">🧽</span>
+          </div>
+        </div>
+        <div id="stageEffect" class="stage-effect hidden"></div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-label"><span>HP</span><span id="hpText">0 / 0</span></div>
+        <div class="hpbar"><div id="hpFill"></div></div>
+      </div>
+      <div class="hint">За успішне прибирання бос отримує шкоду. За фейкову перевірку герой втрачає життя.</div>
+    </section>
+
+    <main class="grid">
+      <section class="panel add-panel">
+        <h3>Нове AI-завдання</h3>
+        <div class="controls controls-ai">
+          <input id="taskInput" placeholder="Наприклад: треба прибрати ноутбук або стіл">
+          <button id="addAiBtn">📷 Додати AI</button>
+          <button id="addManualBtn">➕ Вручну</button>
+        </div>
+        <div id="scanStatus" class="scan-status ok">AI сканер очікує на фото або ручне завдання.</div>
+        <div class="rules">
+          Логіка: натискаєш <b>Додати AI</b> → камера відкривається → робиш фото → AI розпізнає предмет,
+          оцінює бруд і об'єм → створює завдання. Після закінчення таймера потрібне нове фото.
+          Якщо предмет не став чистіший або це інший об'єкт — знімається життя.
+        </div>
+      </section>
+
+      <section class="panel daily-panel">
+        <div class="panel-head">
+          <h3>Щоденні завдання</h3>
+          <span id="dailyDate"></span>
+        </div>
+        <div id="dailyList" class="daily-list"></div>
+        <div class="daily-footer">
+          <div id="dailyProgress">0 / 4</div>
+          <button id="dailyClaim">Забрати +600 монет</button>
+        </div>
+      </section>
+
+      <section class="panel tasks-panel">
+        <div class="panel-head">
+          <h3>Список завдань</h3>
+          <div class="small-text">Фільтри прибрані. Тут один живий список.</div>
+        </div>
+        <ul id="taskList" class="task-list"></ul>
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel player-panel">
+          <h3>Герой</h3>
+          <div class="hero-box">
+            <div class="hero-stat">
+              <div class="hero-label">Життя</div>
+              <div class="hero-value" id="hpBig">5 / 5</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-label">Аптечки</div>
+              <div class="hero-value" id="medkitCount">1</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-label">Бинти</div>
+              <div class="hero-value" id="bandageCount">2</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="useBandageBtn">🩹 Бинт (+1 життя)</button>
+            <button id="useMedkitBtn">🧰 Аптечка (+2 життя)</button>
+          </div>
+          <div class="settings-note">Аптечки та бинти потрібні, якщо AI перевірка не підтвердить, що предмет став чистішим.</div>
+        </section>
+
+        <section class="panel shop">
+          <h3>🪙 Магазин</h3>
+          <div class="shop-items">
+            <button class="shop-item" data-buy="bandage">🩹 Бинт (40)</button>
+            <button class="shop-item" data-buy="medkit">🧰 Аптечка (90)</button>
+            <button class="shop-item" data-buy="boost_xp">⚡ Буст XP (120)</button>
+                      </div>
+          <div id="shopMessage" class="scan-status ok">Магазин працює нормально.</div>
+        </section>
+
+        <section class="panel achievements">
+          <h3>Досягнення</h3>
+          <ul id="achList"></ul>
+        </section>
+
+        <section class="panel log-panel">
+          <h3>AI журнал</h3>
+          <div id="logList" class="log-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="cameraModal" class="modal hidden">
+    <div class="modal-card panel">
+      <div class="panel-head">
+        <h3 id="cameraTitle">AI камера</h3>
+        <button id="closeCameraBtn">✕</button>
+      </div>
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <canvas id="captureCanvas" class="hidden"></canvas>
+      </div>
+      <div class="actions">
+        <button id="switchCameraBtn">🔄 Фронтальна / основна</button>
+        <button id="captureBtn">📸 Зробити фото</button>
+      </div>
+      <div id="cameraInfo" class="scan-status ok">Камера готується…</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>
