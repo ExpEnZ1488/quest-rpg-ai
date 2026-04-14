@@ -1,2 +1,0 @@
-# quest-rpg-ai
-infomatrix
